@@ -182,7 +182,7 @@ function huntView() {
     if (i > opened) return "";
     const at = since + HINT_AFTER_MIN[i] * 6e4;
     const nth = i ? "second" : "first";
-    if (Date.now() >= at) return `<button type="button" class="btn gold hint-btn" data-hint="${i + 1}">What's your ${nth} hint?</button>`;
+    if (Date.now() >= at) return `<button type="button" class="btn gold hint-btn" data-hint="${i + 1}">Do you want your ${nth} hint?</button>`;
     return `<div class="hint locked">🔒 Your ${nth} hint unlocks in <span data-hintclock="${at}">${fmtDur(at - Date.now())}</span></div>`;
   }).join("");
   const final = s === LAST;
