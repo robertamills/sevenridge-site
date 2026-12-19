@@ -132,7 +132,9 @@ p{margin:0}
 .unlock{margin-top:24px;background:#f6efe0;border-radius:14px;padding:16px}
 .unlock .row{display:flex;gap:10px;margin-top:8px}
 .unlock .row .input{flex:1;min-width:0}
-.teamchip{display:flex;align-items:center;gap:12px;justify-content:center;margin:6px 0 22px}
+.teamchip{display:flex;align-items:center;gap:12px;justify-content:center;margin:6px 0 4px}
+.switch{text-align:center;font-size:14px;color:rgba(251,248,241,.7);margin:0 0 18px}
+.linkish{background:none;border:0;padding:0;color:var(--gold);font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
 .teamchip img,.teamchip .noimg{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--paper);background:#e9e1cf}
 .teamchip .noimg{display:grid;place-items:center;color:var(--berry);font-family:var(--display);font-size:22px}
 .teamchip b{font-family:var(--display);font-size:28px}

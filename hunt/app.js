@@ -111,7 +111,8 @@ function homeView() {
 }
 
 function signupView() {
-  if (myTeam()) return `<div class="card center"><h2>You're already signed up</h2><p class="sub">This phone belongs to ${esc(myTeam().name)}.</p><div class="actions"><a class="btn" href="#/hunt">Go to our hunt</a></div></div>`;
+  if (myTeam()) return `<div class="card center"><h2>You're already signed up</h2><p class="sub">This phone belongs to ${esc(myTeam().name)}.</p><div class="actions"><a class="btn" href="#/hunt">Go to our hunt</a><button type="button" class="btn gold" data-leave>Sign up a different team</button></div>
+    <p class="sub" style="margin-top:16px;font-size:15px">${esc(myTeam().name)} stays signed up and can rejoin from any phone with their PIN.</p></div>`;
   return `<form class="card" id="signup" novalidate>
     <h2>Sign up your team</h2>
     <p class="sub">One phone per team works best. Bring it on the hunt!</p>
@@ -147,7 +148,8 @@ function huntView() {
     if (myId() && store && !teams.length) return `<div class="card center"><p>Loading your team…</p></div>`;
     return `<div class="card center"><h2>Who are you?</h2><p class="sub">This phone isn't on a team yet.</p><div class="actions"><a class="btn" href="#/signup">Sign up</a><a class="btn gold" href="#/join">Rejoin a team</a></div></div>`;
   }
-  const chip = `<div class="teamchip">${avatar(t)}<b>${esc(t.name)}</b></div>`;
+  const chip = `<div class="teamchip">${avatar(t)}<b>${esc(t.name)}</b></div>
+    <p class="switch">Not ${esc(t.name)}? <button type="button" class="linkish" data-leave>Switch team</button></p>`;
   const s = t.stage || 0;
   if (!started()) {
     return `${chip}<div class="card center ribbon"><h2>Get ready!</h2><p class="sub">Riddle 1 appears when the hunt starts at noon on Christmas Day.</p>${countdownHTML()}
@@ -283,6 +285,13 @@ function bindView() {
       const m = document.getElementById("msg"); if (m) m.textContent = "New photo saved!";
     } catch (err) { console.error(err); }
   });
+
+  document.querySelectorAll("[data-leave]").forEach((b) => b.addEventListener("click", () => {
+    // Only forgets the team on this phone; the team itself stays signed up.
+    localStorage.removeItem(`hunt-${NS}-team`);
+    location.hash = "#/signup";
+    render(true);
+  }));
 
   document.querySelectorAll("[data-hint]").forEach((b) => b.addEventListener("click", async () => {
     const t = myTeam();
