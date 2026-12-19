@@ -1,6 +1,7 @@
 import { storePromise, TEST } from "./store.js";
 import { START_AT as REAL_START } from "./config.js";
 import { HUNT } from "./hunt-data.js";
+import { celebrate, primeAudio, soundOn, setSound } from "./celebrate.js";
 
 // Test mode (?test) uses a separate team list and starts 20 seconds after the page loads.
 const START_AT = TEST ? Date.now() + 20000 : REAL_START;
@@ -74,7 +75,10 @@ function tickCountdown() {
 function setNav() {
   const mine = myTeam();
   const links = [["#/", "Teams"], mine ? ["#/hunt", "Our hunt"] : ["#/signup", "Sign up"]];
-  $nav.innerHTML = links.map(([h, l]) => `<a href="${h}"${route === h ? ' aria-current="page"' : ""}>${l}</a>`).join("");
+  const on = soundOn();
+  $nav.innerHTML = links.map(([h, l]) => `<a href="${h}"${route === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")
+    + `<button type="button" class="sound" aria-pressed="${on}" aria-label="Sound ${on ? "on" : "off"}">${on ? "🔊" : "🔇"}</button>`;
+  $nav.querySelector(".sound").addEventListener("click", () => { setSound(!soundOn()); if (soundOn()) primeAudio(); setNav(); });
 }
 
 // ---------- views ----------
@@ -311,6 +315,7 @@ function bindView() {
       e.preventDefault();
       const t = myTeam();
       const word = form.word.value;
+      if (id === "unlock") primeAudio(); // must happen during the tap for phones to allow sound
       const btn = form.querySelector("button");
       btn.disabled = true;
       const which = form.dataset.blob;
@@ -324,7 +329,7 @@ function bindView() {
       form.word.value = "";
       try {
         if ((t.stage || 0) < next) await store.updateTeam(t.id, { stage: next, times: { ...(t.times || {}), [next]: Date.now() } });
-        if (next === DONE) confetti();
+        celebrate(next, next === DONE ? "Password accepted!" : next === 1 ? "The hunt is on! Here's riddle 1." : `You found riddle ${next}!`);
         render(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) { console.error(err); form.word.value = word; fail(form, "Couldn't save. Check your connection and try again."); }
@@ -358,21 +363,6 @@ function render(force = false) {
 }
 
 // ---------- effects ----------
-function confetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const c = document.createElement("canvas");
-  c.className = "confetti"; document.body.appendChild(c);
-  const ctx = c.getContext("2d");
-  c.width = innerWidth; c.height = innerHeight;
-  const bits = Array.from({ length: 160 }, () => ({ x: c.width / 2, y: c.height / 3, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 4, col: COLORS[Math.floor(Math.random() * COLORS.length)], a: Math.random() * 6 }));
-  let f = 0;
-  (function step() {
-    ctx.clearRect(0, 0, c.width, c.height);
-    bits.forEach((b) => { b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.a += 0.2; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.col; ctx.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2); ctx.restore(); });
-    if (++f < 200) requestAnimationFrame(step); else c.remove();
-  })();
-}
-
 function snow() {
   const c = document.getElementById("snow");
   const ctx = c.getContext("2d");

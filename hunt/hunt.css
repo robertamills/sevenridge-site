@@ -37,6 +37,7 @@ button,input{font:inherit}
 .bulb::before{content:"";position:absolute;top:-6px;left:5px;width:8px;height:6px;background:var(--gold);border-radius:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap}
 nav a{color:var(--snow);text-decoration:none;font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px;border:1px solid rgba(251,248,241,.25)}
+nav .sound{background:none;border:1px solid rgba(251,248,241,.25);border-radius:999px;padding:4px 10px;font-size:16px;cursor:pointer;color:var(--snow)}
 nav a[aria-current="page"],nav a:hover{background:rgba(251,248,241,.12)}
 
 main{max-width:1040px;margin:0 auto;padding:8px max(16px, env(safe-area-inset-left)) 40px;outline:none}
@@ -149,3 +150,18 @@ details.trail .riddle{font-size:17px;margin:10px 0 0;color:rgba(251,248,241,.85)
 .pick-team .noimg{display:grid;place-items:center;color:var(--berry);font-family:var(--display);font-size:26px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (prefers-reduced-motion:reduce){.lights i.now{animation:none}.shake{animation:none}}
+
+/* Celebration splash */
+.splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 40%, #06140d) 0%, rgba(6,20,13,.95) 65%);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  animation:splash-in .3s ease-out;cursor:pointer}
+.splash.out{opacity:0;transition:opacity .35s}
+.splash canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.splash-card{position:relative;text-align:center;padding:24px;max-width:90vw}
+.splash-icon{font-size:clamp(96px,28vw,160px);line-height:1;animation:splash-pop .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 8px 24px rgba(0,0,0,.4))}
+.splash-title{font-family:var(--display);font-size:clamp(44px,11vw,76px);color:var(--c);line-height:1.05;margin:10px 0 0;text-shadow:0 3px 0 rgba(0,0,0,.35);animation:splash-pop .7s .12s cubic-bezier(.2,1.6,.4,1) both}
+.splash-sub{font-size:20px;font-weight:800;color:var(--snow);margin-top:8px}
+.splash-tap{font-size:14px;color:rgba(251,248,241,.6);margin-top:18px}
+@keyframes splash-in{from{opacity:0}}
+@keyframes splash-pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.splash-icon,.splash-title,.splash{animation:none}}
