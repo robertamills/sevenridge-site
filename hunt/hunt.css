@@ -47,6 +47,7 @@ h1{font-size:clamp(40px,8vw,72px);color:var(--snow);text-shadow:0 3px 0 rgba(0,0
 h2{font-size:clamp(28px,5vw,40px)}
 p{margin:0}
 .center{text-align:center}
+.edition{font-family:var(--display);font-size:clamp(22px,4.5vw,30px);color:var(--gold);margin:6px 0 0}
 .lead{font-size:19px;color:rgba(251,248,241,.85);max-width:46ch;margin:14px auto 0}
 
 /* Countdown */

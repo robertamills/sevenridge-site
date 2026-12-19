@@ -82,8 +82,8 @@ function homeView() {
   const mine = myTeam();
   const live = started();
   const top = live
-    ? `<h1>The hunt is on!</h1><p class="lead">Follow the lights to see which team is closest to the final password.</p>`
-    : `<h1>The Christmas Riddle Hunt</h1><p class="lead">Eleven riddles are hidden around the yard. Sign up your team, then come back for the start.</p>
+    ? `<p class="edition">The Mills' Christmas Riddle Hunt · 2026 Edition</p><h1>The hunt is on!</h1><p class="lead">Follow the lights to see which team is closest to the final password.</p>`
+    : `<h1>The Mills' Christmas Riddle Hunt</h1><p class="edition">✦ The 2026 Edition ✦</p><p class="lead">Eleven riddles are hidden around the yard. Sign up your team, then come back for the start.</p>
        ${countdownHTML()}<p class="when">Noon on Christmas Day</p>`;
   const cta = mine
     ? `<a class="btn gold" href="#/hunt">Go to ${esc(mine.name)}'s hunt</a>`
