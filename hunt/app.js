@@ -47,6 +47,8 @@ async function unseal(blob, word) {
   } catch { return null; }
 }
 
+const hintsUsed = (t) => Object.entries(t.times || {}).reduce((n, [k, v]) => n + (k[0] === "h" ? Number(v) || 0 : 0), 0);
+
 function ranked() {
   const reached = (t) => (t.times && t.times[t.stage]) || t.created || 0;
   return [...teams].sort((a, b) => (b.stage || 0) - (a.stage || 0) || reached(a) - reached(b));
@@ -97,9 +99,11 @@ function homeView() {
     body = `<div class="board">${ranked().map((t, i) => {
       const s = t.stage || 0;
       const status = s >= DONE ? `Finished in ${fmtDur(t.times[DONE] - START_AT)}` : s === 0 ? "Waiting for the start word" : s === LAST ? "Racing back with the password!" : `Hunting riddle ${s}`;
+      const used = hintsUsed(t);
+      const hintNote = s > 0 ? ` · ${used ? `💡 ${used} hint${used === 1 ? "" : "s"} used` : "No hints used"}` : "";
       const lights = Array.from({ length: LAST }, (_, k) => `<i class="${k < s ? "on" : ""}${k === s - 1 && s < DONE ? " now" : ""}" style="--c:${COLORS[k % COLORS.length]}"></i>`).join("");
       return `<div class="lane${t.id === myId() ? " mine" : ""}"><span class="rank">${s >= DONE ? ["🥇", "🥈", "🥉"][i] || i + 1 : i + 1}</span>${avatar(t)}
-        <div class="info"><b>${esc(t.name)}</b><small>${status}</small><div class="lights" aria-label="${Math.min(s, LAST)} of ${LAST} riddles">${lights}</div></div></div>`;
+        <div class="info"><b>${esc(t.name)}</b><small>${status}${hintNote}</small><div class="lights" aria-label="${Math.min(s, LAST)} of ${LAST} riddles">${lights}</div></div></div>`;
     }).join("")}</div>`;
   }
   return `<section class="hero">${top}<div class="actions">${cta}</div></section>
@@ -160,7 +164,7 @@ function huntView() {
     const place = finishers.findIndex((x) => x.id === t.id) + 1;
     return `${chip}<div class="card center"><p class="big-msg">${place === 1 ? "First!" : "You did it!"}</p>
       <h2 style="margin-top:10px">Password accepted</h2>
-      <p class="sub">${place ? `You were team #${place} to crack it, in ${fmtDur(t.times[DONE] - START_AT)}.` : ""} Now hand your whole stack of riddles to the host and shout it out loud!</p>
+      <p class="sub">${place ? `You were team #${place} to crack it, in ${fmtDur(t.times[DONE] - START_AT)}.` : ""} ${hintsUsed(t) ? `You used ${hintsUsed(t)} hint${hintsUsed(t) === 1 ? "" : "s"}.` : "No hints used!"} Now hand your whole stack of riddles to the host and shout it out loud!</p>
       <div class="actions"><a class="btn" href="#/">See the leaderboard</a></div></div>${trailHTML(t, DONE)}`;
   }
   const r = savedRiddles(t.id)[s];
@@ -171,13 +175,15 @@ function huntView() {
       <p class="err" id="err" role="alert"></p></form>`;
   }
   const since = (t.times && t.times[s]) || Date.now();
-  let lockedShown = false;
+  // Hints wait behind a button: the team has to choose to open each one.
+  const opened = (t.times && t.times["h" + s]) || 0;
   const hints = r.hints.map((h, i) => {
+    if (i < opened) return `<div class="hint">💡 ${esc(h)}</div>`;
+    if (i > opened) return "";
     const at = since + HINT_AFTER_MIN[i] * 6e4;
-    if (Date.now() >= at) return `<div class="hint">💡 ${esc(h)}</div>`;
-    if (lockedShown) return "";
-    lockedShown = true;
-    return `<div class="hint locked">🔒 ${i ? "Another" : "A"} hint unlocks in <span data-hintclock="${at}">${fmtDur(at - Date.now())}</span></div>`;
+    const nth = i ? "second" : "first";
+    if (Date.now() >= at) return `<button type="button" class="btn gold hint-btn" data-hint="${i + 1}">Do you want your ${nth} hint?</button>`;
+    return `<div class="hint locked">🔒 Your ${nth} hint unlocks in <span data-hintclock="${at}">${fmtDur(at - Date.now())}</span></div>`;
   }).join("");
   const final = s === LAST;
   return `${chip}<form class="card" id="unlock" data-blob="${final ? "finale" : s}">
@@ -278,6 +284,17 @@ function bindView() {
     } catch (err) { console.error(err); }
   });
 
+  document.querySelectorAll("[data-hint]").forEach((b) => b.addEventListener("click", async () => {
+    const t = myTeam();
+    const n = Number(b.dataset.hint);
+    b.disabled = true;
+    try {
+      // Hint counts live in the times map as "h<riddle>" so the database rules don't need to change.
+      await store.updateTeam(t.id, { times: { ...(t.times || {}), ["h" + t.stage]: Math.max(n, (t.times || {})["h" + t.stage] || 0) } });
+      render(true);
+    } catch (err) { console.error(err); b.disabled = false; }
+  }));
+
   for (const id of ["unlock", "restore"]) {
     const form = document.getElementById(id);
     if (!form) continue;
@@ -312,8 +329,8 @@ function render(force = false) {
   if (!["#/", "#/signup", "#/join", "#/hunt"].includes(route)) route = "#/";
   const t = myTeam();
   // Re-render forms only when something they show changes, so typing isn't wiped.
-  const key = route === "#/" ? JSON.stringify([started(), teams.map((x) => [x.id, x.name, x.stage, x.photo?.length, x.members])])
-    : route === "#/hunt" ? JSON.stringify([started(), t?.id, t?.stage, t?.photo?.length, !!store, teams.length > 0])
+  const key = route === "#/" ? JSON.stringify([started(), teams.map((x) => [x.id, x.name, x.stage, x.photo?.length, x.members, hintsUsed(x)])])
+    : route === "#/hunt" ? JSON.stringify([started(), t?.id, t?.stage, t?.times?.["h" + t?.stage], t?.photo?.length, !!store, teams.length > 0])
     : route === "#/join" ? JSON.stringify(teams.map((x) => [x.id, x.name]))
     : route + !!t;
   const full = route + "|" + key;
