@@ -106,8 +106,9 @@ function homeView() {
         <div class="info"><b>${esc(t.name)}</b><small>${status}${hintNote}</small><div class="lights" aria-label="${Math.min(s, LAST)} of ${LAST} riddles">${lights}</div></div></div>`;
     }).join("")}</div>`;
   }
-  return `<section class="hero">${top}<div class="actions">${cta}</div></section>
-    <section class="section"><div class="section-head"><h2>${live ? "Leaderboard" : "The teams"}</h2><small>${teams.length} team${teams.length === 1 ? "" : "s"}</small></div>${body}</section>`;
+  const yardSec = `<section class="section"><div class="section-head"><h2>The hunting grounds</h2><small>Drag to spin · pinch or scroll to zoom</small></div><div id="yard-slot"></div></section>`;
+  const teamSec = `<section class="section"><div class="section-head"><h2>${live ? "Leaderboard" : "The teams"}</h2><small>${teams.length} team${teams.length === 1 ? "" : "s"}</small></div>${body}</section>`;
+  return `<section class="hero">${top}<div class="actions">${cta}</div></section>${live ? teamSec + yardSec : yardSec + teamSec}`;
 }
 
 function signupView() {
@@ -344,8 +345,35 @@ function render(force = false) {
   const again = $app.querySelector("input[name=word]");
   if (typed && again && $app.querySelector("form")?.id === typedIn) again.value = typed;
   bindView();
+  placeYard();
   tickCountdown();
   if (prevRoute !== route) $app.focus({ preventScroll: true });
+}
+
+// ---------- 3D yard ----------
+// One viewer for the whole visit: it's moved into the home page's slot on each render
+// so the WebGL scene survives leaderboard updates.
+const yardEl = document.createElement("div");
+yardEl.className = "yard";
+yardEl.innerHTML = `<p class="yard-msg">Loading the yard…</p><button type="button" class="yard-reset">Reset view</button>`;
+let yard = null, yardLoading = false;
+yardEl.querySelector(".yard-reset").addEventListener("click", () => yard?.resetView());
+
+function placeYard() {
+  const slot = document.getElementById("yard-slot");
+  if (!slot) { yard?.stop(); return; }
+  slot.replaceWith(yardEl);
+  if (yard) { yard.start(); return; }
+  if (yardLoading) return;
+  yardLoading = true;
+  import("./yard3d.bundle.js").then((m) => {
+    yard = m.mountYard(yardEl);
+    yardEl.querySelector(".yard-msg").remove();
+    if (yardEl.isConnected) yard.start();
+  }).catch((err) => {
+    console.error(err);
+    yardEl.querySelector(".yard-msg").textContent = "The 3D yard can't load on this device.";
+  });
 }
 
 // ---------- effects ----------
