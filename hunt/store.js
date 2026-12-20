@@ -1,5 +1,5 @@
 // Shared team storage: Firestore when configured, otherwise a local demo store.
-import { FIREBASE_CONFIG, HUNT_ID } from "./config.js";
+import { FIREBASE_CONFIG, HUNT_ID } from "./config.js?v=20261220";
 
 const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
 export const TEST = new URLSearchParams(location.search).has("test");
