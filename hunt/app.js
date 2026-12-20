@@ -1,7 +1,7 @@
-import { storePromise, TEST } from "./store.js?v=20261220b";
-import { START_AT as REAL_START } from "./config.js?v=20261220b";
-import { HUNT } from "./hunt-data.js?v=20261220b";
-import { celebrate, primeAudio, soundOn, setSound } from "./celebrate.js?v=20261220b";
+import { storePromise, TEST } from "./store.js?v=20261220c";
+import { START_AT as REAL_START } from "./config.js?v=20261220c";
+import { HUNT } from "./hunt-data.js?v=20261220c";
+import { celebrate, primeAudio, soundOn, setSound } from "./celebrate.js?v=20261220c";
 
 // Test mode (?test) uses a separate team list and starts 20 seconds after the page loads.
 const START_AT = TEST ? Date.now() + 20000 : REAL_START;
