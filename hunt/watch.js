@@ -1,8 +1,8 @@
 // Spectator view: live standings, splits, ETAs and fun stats for people who aren't playing,
 // plus the answer key, which unlocks with the spectator passcode.
-import { storePromise, TEST } from "./store.js?v=20261220";
-import { START_AT } from "./config.js?v=20261220";
-import { WATCH } from "./watch-data.js?v=20261220";
+import { storePromise, TEST } from "./store.js?v=20261220b";
+import { START_AT } from "./config.js?v=20261220b";
+import { WATCH } from "./watch-data.js?v=20261220b";
 
 const LAST = 11, DONE = 12;
 const DEFAULT_SPLIT = 8 * 6e4;
